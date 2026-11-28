@@ -14,7 +14,7 @@
     "docs:images": "node scripts/shot-readme.mjs"
   },
   "dependencies": {
-    "lucide-react": "0.451.0",
+    "lucide-react": "1.79.0",
     "nanoid": "6.0.2",
     "react": "18.3.1",
     "react-dom": "18.3.1",
