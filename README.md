@@ -79,6 +79,8 @@ npm run dev
 
 Windows 用户也可以使用维护者发布的免安装压缩包：完整解压后双击“启动项目墙.bat”。无需安装 Node.js。发布包应从本仓库的 Releases 获取。
 
+**[下载 Windows 免安装版](https://github.com/Deliver0/ProjWall/releases/latest)** · [反馈问题或建议](https://github.com/Deliver0/ProjWall/issues)
+
 ## 数据与备份
 
 项目、任务、归档和日历存于当前电脑当前浏览器的 localStorage；不会自动同步给其他人。请定期点击顶部“保存”。换浏览器、换设备或清理站点数据前，先保存备份，再用“导入”恢复。
