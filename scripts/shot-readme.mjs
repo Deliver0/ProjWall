@@ -39,17 +39,15 @@ try{
  // A smaller logical desktop plus pixel scaling keeps 16:9 output while enlarging all UI text.
  const page=await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1.25});
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.goto(url);fs.mkdirSync('docs/images',{recursive:true});
- const prepare=async(theme='soft',{timer=false,flow=false}={})=>{
-  await page.evaluate(({snapshot,layout,flowTasks,theme,timer,flow})=>{
+ const prepare=async(theme='soft',{flow=false}={})=>{
+  await page.evaluate(({snapshot,layout,flowTasks,theme,flow})=>{
    localStorage.clear();snapshot.settings.theme=theme;
-   if(timer)snapshot.projects=snapshot.projects.filter(p=>p.id!=='mentoring');
    if(flow)snapshot.projects.find(p=>p.id==='research').tasks=flowTasks;
    const d=new Date(),key=n=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(n).padStart(2,'0')}`;
    snapshot.calendar={[key(4)]:'合作方讨论数据字段',[key(9)]:'导师 PPT 发第一版',[key(12)]:'和师弟师妹看复现结果',[key(19)]:'讨论课题定位',[key(25)]:'检查 response 材料',[key(28)]:'确认数据与存储计划'};
    localStorage.setItem('projwall.board.v1',JSON.stringify(snapshot));
    localStorage.setItem('projwall.flow.storage.v1.research',JSON.stringify(layout));
-   localStorage.setItem('projwall.timer.v1',JSON.stringify({visible:timer,x:760,y:56,w:312,h:248,durationMs:1500000,remainMs:1080000,endAt:null}));
-  },{snapshot,layout,flowTasks,theme,timer,flow});
+  },{snapshot,layout,flowTasks,theme,flow});
   await page.reload();await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
  };
  const shot=async name=>{
@@ -64,20 +62,38 @@ try{
  const indent=async id=>page.locator(`.task[data-task-id="${id}"]`).evaluate(el=>parseFloat(getComputedStyle(el).paddingLeft));
  assert.ok(await indent('verify-step')>await indent('redraw'));assert.ok(await indent('redraw')>await indent('ppt'));
  await shot('overview');
- await page.getByRole('button',{name:'聚焦',exact:true}).click();
- for(const id of ['misc','response','dataset'])await page.locator(`[data-project-id="${id}"] .task.is-active .task-focus-toggle`).first().click();
- assert.equal(await page.locator('.task-focus-toggle[aria-pressed="true"]').count(),3);await shot('focus');
+ const emphasizeFocus=async()=>{
+  await page.getByRole('button',{name:'聚焦',exact:true}).click();
+  for(const id of ['misc','response','dataset'])await page.locator(`[data-project-id="${id}"] .task.is-active .task-focus-toggle`).first().click();
+  const highlighted=await page.locator('.task:has(.task-focus-toggle[aria-pressed="true"])').evaluateAll(els=>els.map(el=>el.dataset.taskId).sort());
+  assert.deepEqual(highlighted,['fields','redraw','reply']);
+  return highlighted;
+ };
+ const focusTasks=await emphasizeFocus();await shot('focus');
  await prepare('soft',{flow:true});await page.locator('[data-project-id="research"] .flow-open-btn').click();
  await page.waitForSelector('.flow-node');await page.waitForTimeout(300);assert.equal(await page.locator('.flow-node').count(),13);
  assert.equal(await page.locator('.flow-edge-group').count(),pairs.length);assert.ok(steps.every((a,i)=>steps.every((b,j)=>i===j || Math.abs(a[2]-b[2])>=144 || Math.abs(a[3]-b[3])>=76)));await shot('flowchart');
  await prepare();await page.getByRole('button',{name:'日历',exact:true}).click();await shot('calendar');
- await prepare('soft',{timer:true});
- await page.getByRole('button',{name:'聚焦',exact:true}).click();
+ await prepare();
+ assert.deepEqual(await emphasizeFocus(),focusTasks);
+ // Use the actual toolbar-created timer; never seed custom screenshot geometry.
+ await page.getByRole('button',{name:'倒计时',exact:true}).click();
+ const timerBox=await page.locator('.cd-card').boundingBox();
+ assert.ok(timerBox.height>timerBox.width);
+ assert.ok(Math.abs(timerBox.width/timerBox.height-208/280)<0.01);
+ assert.ok(timerBox.x>=0 && timerBox.y>=48 && timerBox.x+timerBox.width<=1280 && timerBox.y+timerBox.height<=720);
+ // Move the default card into free canvas space without resizing or hiding tasks.
+ const header=await page.locator('.cd-header').boundingBox();
+ await page.mouse.move(header.x+32,header.y+16);await page.mouse.down();
+ await page.mouse.move(header.x+32+(192-928)*1.1,header.y+16+(216-104)*1.1,{steps:12});await page.mouse.up();
+ const movedTimer=await page.locator('.cd-card').boundingBox();
+ const texts=await page.locator('.task.is-active .task-text').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};}));
+ assert.ok(texts.every(r=>r.x+r.width<=movedTimer.x || r.x>=movedTimer.x+movedTimer.width || r.y+r.height<=movedTimer.y || r.y>=movedTimer.y+movedTimer.height),'Timer must not cover focus tasks');
  await page.locator('.cd-main').click();
  assert.equal(await page.locator('.cd-card').evaluate(el=>getComputedStyle(el).visibility),'visible');
  assert.equal(await page.locator('.cd-card').getAttribute('data-phase'),'running');
  await shot('countdown');
  for(const theme of ['soft','ink','blush','glass']){await prepare(theme);await shot(`theme-${theme}`);}
  if(errors.length)throw new Error(errors.join('\n'));
- console.log('OK: 9 large-text desktop images; 6 varied cards; 3 hierarchy levels; 3 emphasized focus tasks; 13-node asymmetric branching graph');
+ console.log('OK: 9 large-text desktop images; 6 varied cards; 3 hierarchy levels; same 3 emphasized focus/countdown tasks; default portrait timer; 13-node asymmetric branching graph');
 }finally{await browser?.close();server.kill();}
