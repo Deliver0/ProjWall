@@ -1,0 +1,9 @@
+name: Feature request / 功能建议
+description: 提出使用场景和改进方向
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: 想解决什么问题？目前如何处理？
+    validations:
+      required: true

@@ -1,0 +1,352 @@
+/* Four approved material systems; geometry and interaction stay in index.css. */
+:root {
+  color-scheme: light;
+  --canvas-image: none;
+  --danger: #B42D2A;
+  --danger-dark: #992421;
+  --danger-soft: #F8DFDD;
+  --danger-border: #E8A6A4;
+  --on-danger: #FFFFFF;
+  --scrim: #002B3657;
+  --toolbar-shadow: none;
+  --header-text: var(--text-primary);
+  --header-muted: var(--text-secondary);
+  --header-active: var(--accent-text);
+  --note-bg: transparent;
+  --note-shadow: none;
+  --note-rule: var(--rule);
+  --foot-rule: var(--rule);
+  --display-weight: 600;
+  --tracking-display: -0.015em;
+  --text-primary-hover: var(--text-secondary);
+}
+
+/* 02 · Graphic Ink: square silhouettes and softened charcoal tones. */
+:root:not([data-theme]), html[data-theme='ink'] {
+  --canvas-bg: #D9DED9;
+  --card-bg: #EEF0EB;
+  --card-border: #A3ADA3;
+  --card-border-hover: #6E7A71;
+  --paper-sunk: #E3E8E0;
+  --paper-hi: #EEF0EB;
+  --surface-head: #DFE5DD;
+  --panel-bg: #EEF0EB;
+  --day-hover: #DCE4DB;
+  --text-primary: #2B3630;
+  --text-secondary: #434F46;
+  --text-muted: #49574D;
+  --text-done: #535E55;
+  --rule: #CBD3CA;
+  --rule-strong: #8E9C90;
+  --primary: #4C6356;
+  --primary-dark: #32483C;
+  --primary-lift: #C2D0C5;
+  --primary-soft: #D7E2D8;
+  --on-primary: #F4F6F0;
+  --on-ink: #F4F6F0;
+  --accent: #6A5949;
+  --accent-text: #58463A;
+  --accent-soft: #E6DDD1;
+  --accent-strong: #D8CAB9;
+  --accent-border: #AA9784;
+  --ring: #3D5849;
+  --shadow-ink: #242623;
+  --shadow-sheet: none;
+  --shadow-float: 0 14px 36px #24262326;
+  --toolbar-bg: #E2E7E0;
+  --toolbar-text: #2C3B32;
+  --toolbar-muted: #46544B;
+  --toolbar-hover: #D1DBD1;
+  --toolbar-primary-bg: #41594B;
+  --toolbar-primary-text: #F4F6F0;
+  --toolbar-accent: #58463A;
+  --header-bg: #DDE4DD;
+  --header-text: #2B3630;
+  --header-muted: #425046;
+  --header-active: #58463A;
+  --foot-bg: transparent;
+  --card-radius: 0px;
+  --control-radius: 0px;
+  --task-radius: 0px;
+  --check-radius: 0px;
+  --panel-radius: 0px;
+  --display-weight: 700;
+  --tracking-display: 0em;
+  --focus-bg: #354D41;
+  --focus-ink: #F2F5EC;
+  --focus-line: #B7CCBC;
+  --focus-radius: 0px;
+  --focus-shadow: inset 0 0 0 1px #83998A, 2px 3px 0 #52645755;
+}
+
+/* 03 · Blush: tonal rose surfaces, open headings and soft silhouettes. */
+html[data-theme='blush'] {
+  --canvas-bg: #F0E0E7;
+  --card-bg: #FDF1F5;
+  --card-border: #DDBDCA;
+  --card-border-hover: #BD8FA3;
+  --paper-sunk: #F9EBEF;
+  --paper-hi: #FDF1F5;
+  --surface-head: #F9EBEF;
+  --panel-bg: #FDF1F5;
+  --day-hover: #F3DDE6;
+  --rule: #E8CED8;
+  --rule-strong: #BC93A4;
+  --text-primary: #543044;
+  --text-secondary: #6D475B;
+  --text-muted: #714E61;
+  --text-done: #775368;
+  --primary: #AD5576;
+  --primary-dark: #82415C;
+  --primary-lift: #EDD0DD;
+  --primary-soft: #F5DAE5;
+  --on-primary: #FFF5F8;
+  --on-ink: #FFF5F8;
+  --accent: #98516D;
+  --accent-text: #773B56;
+  --accent-soft: #F3DCE6;
+  --accent-strong: #EACBD9;
+  --accent-border: #BD8DA3;
+  --ring: #82415C;
+  --scrim: #70435040;
+  --shadow-ink: #704350;
+  --shadow-sheet: 0 2px 5px #71384E15, 0 10px 23px #71384E17;
+  --shadow-float: 0 20px 70px #70435030;
+  --toolbar-bg: #EFDCE4;
+  --toolbar-text: #5E3547;
+  --toolbar-muted: #795464;
+  --toolbar-hover: #F9EBEF;
+  --toolbar-shadow: 0 1px 0 #D9B8C480;
+  --toolbar-primary-bg: #82415C;
+  --toolbar-primary-text: #FFF5F8;
+  --toolbar-accent: #773B56;
+  --header-bg: transparent;
+  --note-bg: #F8E8EE;
+  --note-rule: transparent;
+  --foot-bg: #FAEBF0;
+  --foot-rule: transparent;
+  --card-radius: 18px;
+  --control-radius: 9px;
+  --task-radius: 7px;
+  --check-radius: 5px;
+  --panel-radius: 18px;
+  --focus-bg: #923655;
+  --focus-ink: #FFF5F8;
+  --focus-line: #F4AFC8;
+  --focus-radius: 12px;
+  --focus-shadow: inset 0 1px 0 #F5B5CC80, 0 4px 0 #692440, 0 7px 14px #74324F4D;
+}
+
+/* 04 · Dusk Glass: a single translucent layer over a quiet color field. */
+html[data-theme='glass'] {
+  color-scheme: dark;
+  --canvas-bg: #172335;
+  --canvas-image: radial-gradient(ellipse at 6% 62%, #29485C75, transparent 60%), radial-gradient(ellipse at 89% 90%, #38405770, transparent 55%), linear-gradient(130deg, #172737, #172335 55%, #151C2B);
+  --card-bg: #314961EA;
+  --card-border: #9BBAD082;
+  --card-border-hover: #AFCDE6C7;
+  --paper-sunk: #3A556E;
+  --paper-hi: #385269;
+  --surface-head: #9DC7E317;
+  --panel-bg: #26394DF5;
+  --day-hover: #446681;
+  --rule: #CCE8FF38;
+  --rule-strong: #A0BCD2;
+  --text-primary: #E2EDF7;
+  --text-secondary: #C5D6E6;
+  --text-muted: #BFD1E3;
+  --text-done: #C0D1E1;
+  --primary: #A3D4F3;
+  --primary-dark: #C4E5FA;
+  --primary-lift: #D9F2FF;
+  --primary-soft: #3D6079;
+  --on-primary: #142E43;
+  --on-ink: #142E43;
+  --accent: #92D7ED;
+  --accent-text: #B8E7F6;
+  --accent-soft: #88D6F11C;
+  --accent-strong: #345C75;
+  --accent-border: #6EA6BD;
+  --danger: #F5AAA7;
+  --danger-dark: #FFD0CA;
+  --danger-soft: #593D45;
+  --danger-border: #B47B7D;
+  --on-danger: #31232B;
+  --ring: #C3ECFD;
+  --scrim: #101B2957;
+  --shadow-ink: #061421;
+  --shadow-sheet: inset 0 1px 0 #D7EBFF50, 0 4px 12px #0B142854, 0 18px 32px #0B14286B;
+  --shadow-float: inset 0 1px 0 #FFFFFF35, 0 25px 90px #060D1955;
+  --toolbar-bg: #1F3043F0;
+  --toolbar-text: #E2EDF7;
+  --toolbar-muted: #C5D6E6;
+  --toolbar-hover: #B1D9F222;
+  --toolbar-shadow: inset 0 1px 0 #FFFFFF12;
+  --toolbar-primary-bg: #AFD9F2;
+  --toolbar-primary-text: #142E43;
+  --toolbar-accent: #B8E7F6;
+  --header-bg: var(--surface-head);
+  --foot-bg: #C1D9E812;
+  --card-radius: 18px;
+  --control-radius: 8px;
+  --task-radius: 6px;
+  --check-radius: 4px;
+  --panel-radius: 18px;
+  --display-weight: 650;
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', 'Microsoft YaHei UI', 'PingFang SC', sans-serif;
+  --font-display: 'Space Grotesk', var(--font-sans);
+  --font-data: 'Chivo Mono', var(--font-sans);
+  --card-glaze: linear-gradient(145deg, #A0D1F122, #263D5208 52%, #15263D3A);
+  --focus-bg: linear-gradient(112deg, #C6E9F8, #91C8EA);
+  --focus-ink: #122D43;
+  --focus-line: #285674;
+  --focus-radius: 7px;
+  --focus-shadow: inset 0 0 0 1px #FFFFFFB3, 0 0 0 1px #91C5E899, 0 4px 12px #0A142B90;
+}
+
+/* 05 · Soft Porcelain: separated card surfaces, drop shadows and recessed controls. */
+html[data-theme='soft'] {
+  --canvas-bg: #D8E3EB;
+  --card-bg: #F0F5F8;
+  --card-border: #AEBFCD;
+  --card-border-hover: #7D9AAE;
+  --paper-sunk: #E2ECF2;
+  --paper-hi: #F0F5F8;
+  --surface-head: #E9F0F5;
+  --panel-bg: #F0F5F8;
+  --day-hover: #D6E2E8;
+  --rule: #CDD9E3;
+  --rule-strong: #8CA5B7;
+  --text-primary: #314957;
+  --text-secondary: #425B69;
+  --text-muted: #486171;
+  --text-done: #526977;
+  --primary: #4C7287;
+  --primary-dark: #335E76;
+  --primary-lift: #CCDDE7;
+  --primary-soft: #D1E1EC;
+  --on-primary: #F5FAFC;
+  --on-ink: #F5FAFC;
+  --accent: #95651C;
+  --accent-text: #875613;
+  --accent-soft: #E9E5D9;
+  --accent-strong: #DED6C0;
+  --accent-border: #BBA77F;
+  --ring: #426779;
+  --scrim: #536A7C47;
+  --shadow-ink: #637D90;
+  --shadow-sheet: 0 2px 4px #2A485D1A, 0 9px 22px #2A485D29, 0 20px 36px #2A485D14;
+  --shadow-float: 0 18px 45px #2A485D38, 0 4px 12px #2A485D20;
+  --toolbar-bg: #EAF1F6;
+  --toolbar-text: #344E5D;
+  --toolbar-muted: #536C7A;
+  --toolbar-hover: #DCE7EE;
+  --toolbar-shadow: 0 4px 12px #B7C7D14D, inset 0 -1px 0 #FFFFFFBD;
+  --toolbar-primary-bg: #3B6279;
+  --toolbar-primary-text: #F5FAFC;
+  --toolbar-accent: #875613;
+  --header-bg: var(--surface-head);
+  --note-bg: var(--card-bg);
+  --note-rule: transparent;
+  --note-shadow: inset 3px 3px 7px #BDCBD4, inset -3px -3px 7px #FFFFFFC9;
+  --foot-bg: #E9F0F5;
+  --card-radius: 17px;
+  --control-radius: 9px;
+  --task-radius: 8px;
+  --check-radius: 5px;
+  --panel-radius: 22px;
+  --raised-control: 3px 3px 7px #AFC0CA, -3px -3px 7px #FFFFFF;
+  --sunken-control: inset 3px 3px 6px #BCCBD4, inset -3px -3px 6px #FFFFFF;
+  --focus-bg: #355F76;
+  --focus-ink: #F4FAFD;
+  --focus-line: #ADD7E8;
+  --focus-radius: 9px;
+  --focus-shadow: 0 2px 4px #223F523D, 0 7px 14px #223F5250;
+}
+
+/* Apply materials without changing Rnd geometry or 36px task spacing. */
+.viewport { background-color: var(--canvas-bg); background-image: var(--canvas-image); }
+.canvas { background: transparent; }
+.card:not(.is-focus) { border-radius: var(--card-radius); }
+.card.has-active { border-left: 1px solid var(--card-border); }
+.card-header { background: var(--header-bg); }
+.card-header .card-title { color: var(--header-text); font-size: 17px; }
+.card-title:focus { background: var(--header-bg); }
+.card-header .icon-btn { color: var(--header-muted); }
+.card-header .icon-btn:hover { background: var(--toolbar-hover); color: var(--header-text); }
+.card-header .card-active-count { color: var(--header-active); font-size: 12px; }
+.card-header .card-progress-text { color: var(--header-muted); font-size: 12px; }
+.card-header .flow-open-btn { color: var(--primary-dark); background: var(--primary-soft); }
+.card-header .flow-open-btn:hover { color: var(--on-primary); background: var(--primary); }
+.card-confirm { background: var(--panel-bg); border-radius: var(--control-radius); padding-inline: 6px; }
+.card-confirm .mini-btn.is-danger { color: var(--on-danger); }
+.card-progress { margin-inline: 14px; background: var(--rule); }
+.card-progress > i { border-radius: var(--check-radius); }
+.card-foot { background: var(--foot-bg); border-top-color: var(--foot-rule); }
+.card-note-input { background: var(--note-bg); border-radius: var(--control-radius); box-shadow: var(--note-shadow); font-size: 13px; }
+.card-note { border-top-color: var(--note-rule); }
+.task { border-radius: var(--task-radius); }
+.task-text { font-size: 16px; line-height: 22px; }
+.task.is-active, .task.is-active:hover { background: var(--accent-soft); }
+.task.is-active .task-text { font-weight: 600; }
+.task-check { border-radius: var(--check-radius); }
+.task-check.is-done { color: var(--on-primary); }
+.task-delete:hover { color: var(--on-danger); }
+.toolbar { background: var(--toolbar-bg); box-shadow: var(--toolbar-shadow); border-bottom: 1px solid var(--rule); }
+.tb-btn { border-radius: var(--control-radius); font-size: 15px; }
+.cal-note, .cal-input { font-size: 15px; }
+.tb-btn.is-primary, .tb-btn.is-primary:active { background: var(--toolbar-primary-bg); color: var(--toolbar-primary-text); }
+.tb-btn.is-primary:hover { background: var(--toolbar-primary-bg); color: var(--toolbar-primary-text); filter: brightness(1.06); }
+:is(.tb-theme-menu, .color-pop, .home-hint, .cal-panel, .archive-panel, .flow-panel) { background: var(--panel-bg); border-color: var(--card-border); border-radius: var(--panel-radius); }
+:is(.cal-nav-btn, .cal-today-btn, .icon-btn, .mini-btn, .cd-main, .cd-ghost, .flow-tool, .flow-label-input, .archive-search) { border-radius: var(--control-radius); }
+.cal-day { border-radius: var(--control-radius); }
+.cd-card { border-radius: var(--card-radius); box-shadow: var(--shadow-sheet); }
+.cd-card:hover { box-shadow: var(--shadow-sheet); }
+.cd-header { background: var(--header-bg); }
+.cd-header :is(.cd-title, .cd-close) { color: var(--header-text); }
+.cd-ghost { background: transparent; }
+
+html[data-theme='ink'] .card-dot { border-radius: 0; }
+html:is([data-theme='ink'], [data-theme='glass'], [data-theme='soft']) .card-header { border-bottom-color: var(--rule); }
+html[data-theme='ink'] .card-note { border-top: 2px solid var(--rule-strong); }
+html[data-theme='ink'] .cal-head { border-bottom: 3px solid var(--text-primary); }
+html[data-theme='blush'] .task.is-active::before,
+html[data-theme='soft'] .task.is-active::before { display: none; }
+html[data-theme='glass'] :is(.card:not(.is-focus), .toolbar) { backdrop-filter: blur(22px) saturate(1.15); -webkit-backdrop-filter: blur(22px) saturate(1.15); }
+html[data-theme='glass'] :is(.cal-panel, .archive-panel, .tb-theme-menu, .color-pop, .home-hint, .flow-panel) { backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); }
+html[data-theme='glass'] .card:not(.is-focus) { background-image: var(--card-glaze); }
+html[data-theme='glass'] :is(.tb-meta, .card-progress-text, .card-active-count, .flow-k, .flow-count) { font-family: var(--font-data); }
+html[data-theme='soft'] .tb-btn.is-primary { box-shadow: var(--raised-control); }
+html[data-theme='soft'] .tb-btn.is-on { box-shadow: var(--sunken-control); }
+html[data-theme='soft'] .task.is-active { box-shadow: var(--sunken-control); }
+html[data-theme='soft'] .task-check:not(.is-done) { box-shadow: var(--sunken-control); }
+html[data-theme='soft'] .cal-day:not(.is-editing) { background: var(--card-bg); box-shadow: var(--raised-control); }
+html[data-theme='soft'] .cal-day.is-today { box-shadow: inset 0 2px 0 var(--text-primary), var(--sunken-control); }
+html[data-theme='soft'] .cal-day.is-editing { box-shadow: inset 0 0 0 2px var(--primary), var(--sunken-control); }
+html[data-theme='soft'] :is(.cal-nav-btn, .cal-today-btn, .cd-main) { box-shadow: var(--raised-control); }
+html[data-theme='soft'] .cd-input { box-shadow: var(--sunken-control); }
+
+/* Focus takes precedence over every material; only active text is visible. */
+html[data-focus-mode='true'] .card.is-focus { background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-focus-mode='true'] .card.is-focus .task.is-active { background: transparent; box-shadow: none; }
+html[data-focus-mode='true'] .card.is-focus .task.is-active .task-text { font-weight: 700; }
+html[data-focus-mode='true'] .task-focus-toggle:hover { background: color-mix(in srgb, var(--primary-soft) 55%, transparent); }
+html[data-focus-mode='true'] .card.is-focus .task.is-active .task-focus-toggle[aria-pressed='true'] {
+  background: var(--focus-bg);
+  color: var(--focus-ink);
+  border-radius: var(--focus-radius);
+  box-shadow: var(--focus-shadow);
+}
+html[data-focus-mode='true'] .task-focus-toggle[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: 5px auto 5px 4px;
+  width: 3px;
+  border-radius: var(--focus-radius);
+  background: var(--focus-line);
+  pointer-events: none;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  html[data-theme='glass'] .card:not(.is-focus) { background: var(--paper-hi); }
+}
