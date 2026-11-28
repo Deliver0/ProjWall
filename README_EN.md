@@ -1,25 +1,15 @@
+<h1 align="center"><img src="docs/brand/logo.png" alt="ProjWall Logo" width="52" height="52" align="middle"> ProjWall · Project Wall</h1>
+<p align="center">Bring scattered projects and tasks onto one visible wall.</p>
 <p align="center">
-  <img src="docs/brand/logo.png" alt="ProjWall Logo" width="112" height="112">
-</p>
-<h1 align="center">ProjWall · Project Wall</h1>
-<p align="center">Keep research projects and everyday work in one visible workspace.</p>
-<p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
-<p align="center">
-  <a href="https://github.com/Deliver0/ProjWall/releases/latest"><img src="https://img.shields.io/github/v/release/Deliver0/ProjWall?label=release&amp;color=4C7287" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4C7287" alt="MIT License"></a>
-  <a href="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml"><img src="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-</p>
-<p align="center">
-  <a href="https://github.com/Deliver0/ProjWall/releases/latest"><b>Download for Windows</b></a> ·
-  <a href="#feature-showcase">Features</a> · <a href="#quick-start">Quick start</a> ·
-  <a href="https://github.com/Deliver0/ProjWall/issues">Feedback</a>
+  <a href="README.md">简体中文</a> · <b>English</b> &nbsp;·&nbsp;
+  <a href="https://github.com/Deliver0/ProjWall/releases/latest"><img src="https://img.shields.io/github/v/release/Deliver0/ProjWall?label=release&amp;color=4C7287" alt="Latest release" align="middle"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4C7287" alt="MIT License" align="middle"></a>
+  <a href="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml"><img src="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml/badge.svg" alt="CI" align="middle"></a>
 </p>
 
 ---
 
-I'm a PhD student juggling more research projects than I can comfortably keep track of. I asked AI to help me build this project wall, then gradually added the features I actually use day to day.
-
-Development follows my own practical needs, with updates whenever time and new requirements allow. If it helps you too, feel free to use it and share ideas or problems in Issues.
+I've just started my PhD, and research projects, courses, and everyday work are already piling up. It's easy to forget how far each task has progressed, and keeping track of everything gets overwhelming. I asked AI to help me build this project wall, then gradually added features I actually use. Development follows my practical needs, with updates whenever time and new requirements allow.
 
 ProjWall is a freeform workspace for research projects, everyday work, and progress. A **project** is **one card** on the canvas; a **task** is **one line of text inside a card**. A card can represent a research topic, slides for an advisor, mentoring junior students, or server administration. Your data stays in your own browser.
 
@@ -41,7 +31,7 @@ ProjWall is a freeform workspace for research projects, everyday work, and progr
 
 ### Project canvas
 
-Arrange projects and everyday work freely, with cards of different sizes. Add tasks, nest them, mark them complete, or flag them as in progress. Use a small card for a short list and a larger one for a complex project, then arrange the canvas to suit your workflow.
+Arrange projects and everyday work freely, with cards of different sizes. Add tasks, use Tab to nest a task or Shift+Tab to move it up a level, mark tasks complete, or flag them as in progress. Use a small card for a short list and a larger one for a complex project, then arrange the canvas to suit your workflow.
 
 ![Project canvas with differently sized research and everyday-work cards](docs/images/overview.png)
 
@@ -59,7 +49,7 @@ When there is too much going on, bring the current priorities into view. Focus m
 
 Map out a project's steps and see where to go next. Every project has a flowchart: move nodes, add connections, and update task status. Long text wraps and node height adjusts automatically. Archived tasks remain available as historical nodes.
 
-![Project flowchart with progress states and historical tasks](docs/images/flowchart.png)
+![Research planning flowchart with literature review, data feasibility, and branching next steps](docs/images/flowchart.png)
 
 ---
 
@@ -129,6 +119,7 @@ This is a personal tool. Real-time collaboration, cloud sync, full mobile intera
 | --- | --- |
 | Pan the canvas | Drag an empty area |
 | Zoom | Mouse wheel |
+| Adjust task hierarchy | Tab to indent / Shift + Tab to outdent |
 | Select multiple projects | Ctrl + drag a rectangle; touching a card selects it |
 | Move selected projects | Drag the header of any selected card |
 | Clear selection | Esc or click an empty area |

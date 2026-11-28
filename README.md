@@ -1,25 +1,15 @@
+<h1 align="center"><img src="docs/brand/logo.png" alt="ProjWall Logo" width="52" height="52" align="middle"> ProjWall · 项目墙</h1>
+<p align="center">把琐碎的项目和任务，放在一张看得见的墙上。</p>
 <p align="center">
-  <img src="docs/brand/logo.png" alt="ProjWall Logo" width="112" height="112">
-</p>
-<h1 align="center">ProjWall · 项目墙</h1>
-<p align="center">把课题与杂活，放在一张看得见的项目墙上。</p>
-<p align="center"><b>简体中文</b> · <a href="README_EN.md">English</a></p>
-<p align="center">
-  <a href="https://github.com/Deliver0/ProjWall/releases/latest"><img src="https://img.shields.io/github/v/release/Deliver0/ProjWall?label=release&amp;color=4C7287" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4C7287" alt="MIT License"></a>
-  <a href="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml"><img src="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-</p>
-<p align="center">
-  <a href="https://github.com/Deliver0/ProjWall/releases/latest"><b>下载免安装版</b></a> ·
-  <a href="#功能展示">功能展示</a> · <a href="#快速启动">快速启动</a> ·
-  <a href="https://github.com/Deliver0/ProjWall/issues">反馈与建议</a>
+  <b>简体中文</b> · <a href="README_EN.md">English</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Deliver0/ProjWall/releases/latest"><img src="https://img.shields.io/github/v/release/Deliver0/ProjWall?label=release&amp;color=4C7287" alt="Latest release" align="middle"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4C7287" alt="MIT License" align="middle"></a>
+  <a href="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml"><img src="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml/badge.svg" alt="CI" align="middle"></a>
 </p>
 
 ---
 
-本人在读博士，手上的课题太多，经常忙不过来，也容易忘记每件事推进到了哪一步。于是让 AI 帮我写了这个项目墙，又陆续补上了一些自己平时会用到的功能。
-
-主要按自己的实际需求开发和完善，不定期更新。觉得顺手的话，欢迎拿去用；有问题或建议也可以提 Issue。
+本人刚博士入学，手上的课题、课程、杂活堆积，容易忘记每件事推进到了哪一步，让人头大。于是让 AI 帮我写了这个项目墙，又陆续补上了一些自己平时会用到的功能。主要按自己的实际需求开发和完善，不定期更新。
 
 ProjWall 就是一张可以自由摆放的项目墙，把课题、杂活和推进状态放在一起，打开就能看见。这里的**项目**指画布上的**一个框**，**任务**就是框中的**一行文字**。一个框既可以放一个研究课题，也可以放给导师做 PPT、带师弟师妹、服务器管理等事情。数据留在自己的浏览器里。
 
@@ -41,7 +31,7 @@ ProjWall 就是一张可以自由摆放的项目墙，把课题、杂活和推�
 
 ### 项目画布
 
-把不同阶段的课题和杂活放在一张画布上，自由安排每个项目框的位置和大小。项目框里可以添加任务、设置层级、勾选完成或标记推进中。短清单用小框，复杂课题用大框，排成自己看着顺手的样子。
+把不同阶段的课题和杂活放在一张画布上，自由安排每个项目框的位置和大小。项目框里可以添加任务，用 Tab 把任务缩进为子任务，用 Shift+Tab 提升一级，也可以勾选完成或标记推进中。短清单用小框，复杂课题用大框，排成自己看着顺手的样子。
 
 ![项目画布：多种尺寸的课题与日常事务](docs/images/overview.png)
 
@@ -59,7 +49,7 @@ ProjWall 就是一张可以自由摆放的项目墙，把课题、杂活和推�
 
 给每个课题画一张流程图，看看做到哪一步、接下来做什么。每个项目都有流程图入口。可以移动节点、添加连线、修改任务状态；长文字会换行，节点高度也会跟着调整。归档过的任务仍能作为历史节点查看。
 
-![流程图：课题步骤、推进状态与历史节点](docs/images/flowchart.png)
+![流程图：项目定位前的调研、数据可行性与多分支计划](docs/images/flowchart.png)
 
 ---
 
@@ -129,6 +119,7 @@ Windows 用户也可以使用维护者发布的免安装压缩包：完整解压
 | --- | --- |
 | 移动画布 | 拖动空白处 |
 | 缩放画布 | 滚轮 |
+| 调整任务层级 | Tab 缩进 / Shift + Tab 提升一级 |
 | 多选项目 | Ctrl + 左键拖框，碰到即选中 |
 | 移动整组 | 拖动任一选中项目的标题栏 |
 | 取消选择 | Esc 或点击空白处 |
