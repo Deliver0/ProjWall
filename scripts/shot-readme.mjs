@@ -72,7 +72,7 @@ try {
     await page.reload();await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(300);
   };
   const shot=async name=>{
-    if(name!=='multiselect')await page.mouse.move(1590,890);
+    await page.mouse.move(1590,890);
     await page.waitForTimeout(180);
     if(!name.startsWith('theme-'))assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'soft');
     const png=await page.screenshot({path:`docs/images/${name}.png`});
@@ -82,9 +82,6 @@ try {
   const geometry=await page.locator('.card').evaluateAll(cards=>cards.map(el=>{const r=el.getBoundingClientRect();return {w:r.width,h:r.height,right:r.right,bottom:r.bottom,x:r.x,y:r.y};}));
   assert.equal(geometry.length,10);assert.ok(new Set(geometry.map(r=>`${r.w}x${r.h}`)).size>=8);
   assert.ok(geometry.every(r=>r.x>=0&&r.y>=48&&r.right<=1600&&r.bottom<=900));
-  await page.keyboard.down('Control');await page.mouse.move(12,68);await page.mouse.down();await page.mouse.move(816,324,{steps:12});
-  assert.equal(await page.locator('.card.is-selected').count(),2);
-  await shot('multiselect');await page.mouse.up();await page.keyboard.up('Control');
   await prepare();await page.getByRole('button',{name:'聚焦',exact:true}).click();
   await page.locator('.task.is-active .task-focus-toggle').first().click();await shot('focus');
   await prepare();await page.locator('[data-project-id="research"] .flow-open-btn').click();
@@ -93,5 +90,5 @@ try {
   await prepare('soft',true);await shot('countdown');
   for(const theme of ['soft','ink','blush','glass']){await prepare(theme);await shot(`theme-${theme}`);}
   if(errors.length)throw new Error(errors.join('\n'));
-  console.log('OK: six porcelain feature images + four themes, 1600x900 each, ten varied anonymous project cards');
+  console.log('OK: five porcelain feature images + four themes, 1600x900 each, ten varied anonymous project cards');
 }finally{await browser?.close();server.kill();}
