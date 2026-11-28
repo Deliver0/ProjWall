@@ -44,5 +44,5 @@ try {
       console.log('OK: nested static deployment, fonts and flow JSON');
     } finally {await nested.close(); await new Promise(resolve=>mount.close(resolve));}
   } finally {await browser.close();}
-  for(const file of ['scripts/test-flow-projects.mjs','scripts/test-flow-wrap.mjs','scripts/test-project-selection.mjs']) await run(file);
+  for(const file of ['scripts/test-focus.mjs','scripts/test-flow-projects.mjs','scripts/test-flow-wrap.mjs','scripts/test-project-selection.mjs']) await run(file);
 } finally {server.kill();}

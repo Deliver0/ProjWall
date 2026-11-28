@@ -560,7 +560,7 @@ button {
   transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 
-html[data-focus-mode='true'] :is(.trash, .cd-card, .home-hint) {
+html[data-focus-mode='true'] :is(.trash, .home-hint) {
   visibility: hidden;
   pointer-events: none;
 }

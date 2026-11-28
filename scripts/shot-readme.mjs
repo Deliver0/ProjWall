@@ -10,14 +10,16 @@ const now=Date.now();
 const task=(id,text,order,done=false,active=false,parentId=null)=>({id,text,projectId:'research',parentId,order,done,doneAt:done?now:null,active,activeAt:active?now:null,createdAt:now});
 const project=(id,title,x,y,w,h,tasks,note='')=>({id,title,x,y,w,h,note,color:null,collapsed:false,z:1,createdAt:now,updatedAt:now,tasks:tasks.map(t=>({...t,projectId:id}))});
 const steps=[
- ['review','调研现有工作',20,60],['needs','梳理合作方需求',20,220],['sample','获取一批样例数据',20,380],
- ['compare','对比现有方法与局限',204,60],['access','询问数据获取条件',204,220],['quality','检查数据质量与标注',204,380],
- ['gap','寻找可验证的切入点',388,60],['feasibility','评估数据获取可行性',388,220],['baseline','跑通最小基线',388,380],
- ['position','明确问题与项目定位',572,220],
- ['ablation','设计对照与消融',756,60],['collection','制定数据收集计划',756,220],['roles','安排分工与计算资源',756,380],
+ ['review','调研现有工作',20,46],['needs','梳理合作方需求',28,286],
+ ['sample','获取一批样例数据',222,454],['compare','对比现有方法与局限',214,90],
+ ['access','询问数据获取条件',224,272],['quality','检查数据质量与标注',424,438],
+ ['gap','寻找可验证的切入点',414,30],['feasibility','评估数据获取可行性',422,222],
+ ['baseline','跑通最小基线',624,398],['position','明确问题与项目定位',626,140],
+ ['ablation','设计对照与消融',842,46],['collection','制定数据收集计划',842,254],
+ ['roles','安排分工与计算资源',1038,398],
 ];
 const flowTasks=steps.map(([id,text],i)=>task(id,text,i+1,i<5,i===7));
-const pairs=[[0,3],[3,6],[6,9],[1,4],[4,7],[7,9],[2,5],[5,8],[8,9],[9,10],[9,11],[9,12]];
+const pairs=[[0,3],[3,6],[6,9],[1,4],[4,7],[2,5],[5,7],[7,9],[5,8],[9,10],[9,11],[8,12],[11,12]];
 const layout={version:1,nodes:steps.map(([id,text,x,y],i)=>({key:`N${i+1}`,taskId:id,text,sub:'',x,y,w:144,h:76,kind:'main',done:flowTasks[i].done,active:flowTasks[i].active})),
  edges:pairs.map(([a,b],i)=>({id:`edge-${i}`,from:`N${a+1}`,to:`N${b+1}`,label:''})),pan:{x:0,y:0},zoom:1,updatedAt:now};
 const snapshot={schemaVersion:1,projects:[
@@ -67,10 +69,15 @@ try{
  assert.equal(await page.locator('.task-focus-toggle[aria-pressed="true"]').count(),3);await shot('focus');
  await prepare('soft',{flow:true});await page.locator('[data-project-id="research"] .flow-open-btn').click();
  await page.waitForSelector('.flow-node');await page.waitForTimeout(300);assert.equal(await page.locator('.flow-node').count(),13);
- assert.equal(await page.locator('.flow-edge-group').count(),12);assert.ok(pairs.every(([a,b])=>steps[b][2]>steps[a][2]));await shot('flowchart');
+ assert.equal(await page.locator('.flow-edge-group').count(),pairs.length);assert.ok(steps.every((a,i)=>steps.every((b,j)=>i===j || Math.abs(a[2]-b[2])>=144 || Math.abs(a[3]-b[3])>=76)));await shot('flowchart');
  await prepare();await page.getByRole('button',{name:'日历',exact:true}).click();await shot('calendar');
- await prepare('soft',{timer:true});await shot('countdown');
+ await prepare('soft',{timer:true});
+ await page.getByRole('button',{name:'聚焦',exact:true}).click();
+ await page.locator('.cd-main').click();
+ assert.equal(await page.locator('.cd-card').evaluate(el=>getComputedStyle(el).visibility),'visible');
+ assert.equal(await page.locator('.cd-card').getAttribute('data-phase'),'running');
+ await shot('countdown');
  for(const theme of ['soft','ink','blush','glass']){await prepare(theme);await shot(`theme-${theme}`);}
  if(errors.length)throw new Error(errors.join('\n'));
- console.log('OK: 9 large-text desktop images; 6 varied cards; 3 hierarchy levels; 3 emphasized focus tasks; 13-node left-to-right branching graph');
+ console.log('OK: 9 large-text desktop images; 6 varied cards; 3 hierarchy levels; 3 emphasized focus tasks; 13-node asymmetric branching graph');
 }finally{await browser?.close();server.kill();}

@@ -1,13 +1,13 @@
-<h1 align="center"><img src="docs/brand/logo.png" alt="ProjWall Logo" width="52" height="52" align="middle"> ProjWall · Project Wall</h1>
+<p align="center"><img src="docs/brand/header-en.svg" alt="ProjWall" width="655"></p>
 <p align="center">Bring scattered projects and tasks onto one visible wall.</p>
+
+---
 <p align="center">
-  <a href="README.md">简体中文</a> · <b>English</b> &nbsp;·&nbsp;
   <a href="https://github.com/Deliver0/ProjWall/releases/latest"><img src="https://img.shields.io/github/v/release/Deliver0/ProjWall?label=release&amp;color=4C7287" alt="Latest release" align="middle"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4C7287" alt="MIT License" align="middle"></a>
   <a href="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml"><img src="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml/badge.svg" alt="CI" align="middle"></a>
 </p>
-
----
+<p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 
 I've just started my PhD, and research projects, courses, and everyday work are already piling up. It's easy to forget how far each task has progressed, and keeping track of everything gets overwhelming. I asked AI to help me build this project wall, then gradually added features I actually use. Development follows my practical needs, with updates whenever time and new requirements allow.
 
@@ -18,8 +18,8 @@ ProjWall is a freeform workspace for research projects, everyday work, and progr
 ## What it does
 
 - [Project canvas](#project-canvas): Arrange projects and everyday work freely, with cards of different sizes.
-- [Focus mode](#focus-mode): When there is too much going on, bring the current priorities into view.
 - [Flowcharts](#flowcharts): Map out a project's steps and see where to go next.
+- [Focus mode](#focus-mode): When there is too much going on, bring the current priorities into view.
 - [Calendar notes](#calendar-notes): Keep meetings, experiments, and deadlines on the calendar.
 - [Countdown timer](#countdown-timer): Set aside a short stretch of focused time.
 - [Four themes](#four-themes): Four visual styles are available, and contributions are welcome.
@@ -31,17 +31,9 @@ ProjWall is a freeform workspace for research projects, everyday work, and progr
 
 ### Project canvas
 
-Arrange projects and everyday work freely, with cards of different sizes. Add tasks, use Tab to nest a task or Shift+Tab to move it up a level, mark tasks complete, or flag them as in progress. Use a small card for a short list and a larger one for a complex project, then arrange the canvas to suit your workflow.
+Arrange projects and everyday work freely, with cards of different sizes. Use Tab to organize task levels. In-progress tasks stand out; completed tasks can be archived, reviewed, and restored. Every project has a flowchart with one node per task. Open it with the <a href="#flowcharts"><img src="docs/brand/flow-icon.svg" width="16" height="16" alt="Flowchart button"></a> button on the project card; see [Flowcharts](#flowcharts).
 
 ![Project canvas with differently sized research and everyday-work cards](docs/images/overview.png)
-
----
-
-### Focus mode
-
-When there is too much going on, bring the current priorities into view. Focus mode hides the surrounding content and keeps only in-progress task text visible. Click a task to give it extra emphasis.
-
-![Focus mode showing in-progress tasks](docs/images/focus.png)
 
 ---
 
@@ -50,6 +42,14 @@ When there is too much going on, bring the current priorities into view. Focus m
 Map out a project's steps and see where to go next. Every project has a flowchart: move nodes, add connections, and update task status. Long text wraps and node height adjusts automatically. Archived tasks remain available as historical nodes.
 
 ![Research planning flowchart with literature review, data feasibility, and branching next steps](docs/images/flowchart.png)
+
+---
+
+### Focus mode
+
+When there is too much going on, bring the current priorities into view. Focus mode hides the surrounding content and keeps in-progress task text and the enabled countdown timer visible. Click a task to give it extra emphasis.
+
+![Focus mode showing in-progress tasks](docs/images/focus.png)
 
 ---
 
@@ -63,15 +63,15 @@ Keep meetings, experiments, and deadlines on the calendar. Write directly into a
 
 ### Countdown timer
 
-Set aside a short stretch of focused time. Choose a duration, pause, and resume. Move or resize the timer card to keep it where you want it.
+Set aside a short stretch of focused time. The timer stays visible in focus mode. Choose a duration, pause, and resume. Move or resize the timer card to keep it where you want it.
 
-![Countdown timer alongside the project wall](docs/images/countdown.png)
+![Countdown timer in focus mode](docs/images/countdown.png)
 
 ---
 
 ### Four themes
 
-These are the four themes currently available, and you're welcome to add more. Each image uses the same projects, tasks, and layout so the styles are easy to compare. New theme contributions are welcome through pull requests.
+These are the four themes currently available, and you're welcome to add more.
 
 <table>
   <tr>

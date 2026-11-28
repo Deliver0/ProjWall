@@ -1,13 +1,13 @@
-<h1 align="center"><img src="docs/brand/logo.png" alt="ProjWall Logo" width="52" height="52" align="middle"> ProjWall · 项目墙</h1>
+<p align="center"><img src="docs/brand/header-cn.svg" alt="ProjWall" width="531"></p>
 <p align="center">把琐碎的项目和任务，放在一张看得见的墙上。</p>
+
+---
 <p align="center">
-  <b>简体中文</b> · <a href="README_EN.md">English</a> &nbsp;·&nbsp;
   <a href="https://github.com/Deliver0/ProjWall/releases/latest"><img src="https://img.shields.io/github/v/release/Deliver0/ProjWall?label=release&amp;color=4C7287" alt="Latest release" align="middle"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4C7287" alt="MIT License" align="middle"></a>
   <a href="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml"><img src="https://github.com/Deliver0/ProjWall/actions/workflows/ci.yml/badge.svg" alt="CI" align="middle"></a>
 </p>
-
----
+<p align="center"><b>简体中文</b> · <a href="README_EN.md">English</a></p>
 
 本人刚博士入学，手上的课题、课程、杂活堆积，容易忘记每件事推进到了哪一步，让人头大。于是让 AI 帮我写了这个项目墙，又陆续补上了一些自己平时会用到的功能。主要按自己的实际需求开发和完善，不定期更新。
 
@@ -18,8 +18,8 @@ ProjWall 就是一张可以自由摆放的项目墙，把课题、杂活和推�
 ## 能做什么
 
 - [项目画布](#项目画布)：把不同阶段的课题和杂活放在一张画布上，自由安排每个项目框的位置和大小。
-- [聚焦模式](#聚焦模式)：课题多了，先把当前要做的事挑出来。
 - [流程图](#流程图)：给每个课题画一张流程图，看看做到哪一步、接下来做什么。
+- [聚焦模式](#聚焦模式)：课题多了，先把当前要做的事挑出来。
 - [日历备注](#日历备注)：把组会、实验节点和截止日期写到日历上。
 - [倒计时](#倒计时)：忙不过来时，先专心做一小段时间。
 - [四种风格](#四种风格)：目前实现了四种风格，欢迎大家继续扩展。
@@ -31,17 +31,9 @@ ProjWall 就是一张可以自由摆放的项目墙，把课题、杂活和推�
 
 ### 项目画布
 
-把不同阶段的课题和杂活放在一张画布上，自由安排每个项目框的位置和大小。项目框里可以添加任务，用 Tab 把任务缩进为子任务，用 Shift+Tab 提升一级，也可以勾选完成或标记推进中。短清单用小框，复杂课题用大框，排成自己看着顺手的样子。
+把不同阶段的课题和杂活放在一张画布上，自由安排每个项目框的位置和大小。项目中的任务支持 Tab 分级，推进中任务突出显示；完成任务可归档，归档后可查看、恢复。每个项目配备流程图，任务对应其中节点，点击项目框上的 <a href="#流程图"><img src="docs/brand/flow-icon.svg" width="16" height="16" alt="流程图按钮"></a> 按钮进入[流程图](#流程图)。
 
 ![项目画布：多种尺寸的课题与日常事务](docs/images/overview.png)
-
----
-
-### 聚焦模式
-
-课题多了，先把当前要做的事挑出来。打开聚焦后，画布只留下“推进中”的任务文字。点一下还可以强调某条任务，避免面对一整墙清单时不知道先做哪件事。
-
-![聚焦模式：只看推进中的任务](docs/images/focus.png)
 
 ---
 
@@ -50,6 +42,14 @@ ProjWall 就是一张可以自由摆放的项目墙，把课题、杂活和推�
 给每个课题画一张流程图，看看做到哪一步、接下来做什么。每个项目都有流程图入口。可以移动节点、添加连线、修改任务状态；长文字会换行，节点高度也会跟着调整。归档过的任务仍能作为历史节点查看。
 
 ![流程图：项目定位前的调研、数据可行性与多分支计划](docs/images/flowchart.png)
+
+---
+
+### 聚焦模式
+
+课题多了，先把当前要做的事挑出来。打开聚焦后，画布突出“推进中”的任务文字，并保留已开启的倒计时。点一下还可以强调某条任务，避免面对一整墙清单时不知道先做哪件事。
+
+![聚焦模式：只看推进中的任务](docs/images/focus.png)
 
 ---
 
@@ -63,15 +63,15 @@ ProjWall 就是一张可以自由摆放的项目墙，把课题、杂活和推�
 
 ### 倒计时
 
-忙不过来时，先专心做一小段时间。倒计时可以设定时长、暂停、继续；卡片也能拖动和调整大小，放到自己看得顺眼的位置。
+忙不过来时，先专心做一小段时间。聚焦模式下也能显示倒计时，支持设定时长、暂停、继续；卡片也能拖动和调整大小，放到自己看得顺眼的位置。
 
-![倒计时：给当前任务留一段专注时间](docs/images/countdown.png)
+![聚焦模式下的倒计时：给当前任务留一段专注时间](docs/images/countdown.png)
 
 ---
 
 ### 四种风格
 
-这是目前实现的四种风格，欢迎大家扩展。下面四张图使用同一组项目、任务和布局，便于比较不同风格的实际效果。也欢迎通过 PR 带来自己喜欢的新风格。
+这是目前实现的四种风格，欢迎大家扩展。
 
 <table>
   <tr>
