@@ -53,7 +53,7 @@ try {
   assert.ok(await height('history') > 100);
   assert.equal(await height('below'), 60);
   assert.equal(await fits(), true, 'all text contained without horizontal or vertical overflow');
-  assert.equal(await page.locator('[data-task-id="long"] .flow-node-title').textContent(), '· ' + long);
+  assert.equal(await page.locator('[data-task-id="long"] .flow-node-title').textContent(), long);
   const bottom = await page.locator('[data-task-id="below"] .flow-node-box').getAttribute('y').then(Number);
   assert.ok(bottom >= 40 + tall + 24, 'node below pushed clear of growing node');
   assert.equal(await page.locator('[data-task-id="long"] .flow-port').getAttribute('cy').then(Number), 40 + tall / 2);
@@ -93,6 +93,26 @@ try {
   assert.equal(await height('long'), tall);
   assert.equal(await height('below'), 60);
   assert.equal(await fits(), true);
+  const box = id => page.locator(`[data-task-id="${id}"] .flow-node-box`).boundingBox();
+  const a = await box('long'), b = await box('below');
+  await page.keyboard.down('Control');
+  await page.mouse.move(a.x - 6, a.y - 6);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 20, b.y + 10, { steps: 6 });
+  await page.mouse.up();
+  await page.keyboard.up('Control');
+  await page.mouse.move(a.x + 16, a.y + 16);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 46, a.y + 16, { steps: 5 });
+  await page.mouse.up();
+  const dx = (await box('long')).x - a.x;
+  assert.ok(dx > 10 && Math.abs((await box('below')).x - b.x - dx) < 1, 'selected nodes move together');
+  await page.keyboard.press('Delete');
+  await page.waitForSelector('[data-task-id="below"] .flow-node-box', { state: 'detached' });
+  assert.equal(await page.locator('.flow-node').count(), 1);
+  await page.keyboard.press('Control+z');
+  await page.waitForSelector('[data-task-id="below"] .flow-node-box');
+  assert.equal(await page.locator('.flow-node').count(), 3);
   assert.deepEqual(errors, []);
   console.log('OK: Chinese/long English/newline wrapping, archived text, measured grow/shrink, draft editing, collision spacing, ports/edges, zoom, four themes and reload');
 } finally { await browser.close(); }

@@ -11,10 +11,21 @@ import type { FlowDef, FlowLayout, FlowNode, FlowStatus } from '../domain/flow';
 import { useBoard } from '../store/useBoardStore';
 import { FlowNodeContent } from './FlowNodeContent';
 
-type Selected = { kind: 'node' | 'edge'; id: string } | null;
+type Selected = { kind: 'node' | 'edge'; id: string } | { kind: 'group'; ids: Set<string> } | null;
+type Box = { x: number; y: number; width: number; height: number };
+
+function selectNodes(keys: string[]): Selected {
+  if (!keys.length) return null;
+  return keys.length === 1 ? { kind: 'node', id: keys[0] } : { kind: 'group', ids: new Set(keys) };
+}
+
+function includesNode(selection: Selected, key: string) {
+  return selection?.kind === 'group' ? selection.ids.has(key) : selection?.kind === 'node' && selection.id === key;
+}
 type Editing = { kind: 'node'; id: string } | null;
 type Drag =
-  | { kind: 'node'; id: string; sx: number; sy: number; ox: number; oy: number; moved: boolean }
+  | { kind: 'box'; sx: number; sy: number; previous: Selected }
+  | { kind: 'node'; sx: number; sy: number; ox: number; oy: number; origins: Map<string, FlowNode> }
   | { kind: 'pan'; sx: number; sy: number; px: number; py: number }
   | { kind: 'link'; from: string };
 
@@ -36,6 +47,7 @@ export function FlowPanel() {
   const [def, setDef] = useState<FlowDef | null>(null);
   const [layout, setLayout] = useState<FlowLayout | null>(null);
   const [selected, setSelected] = useState<Selected>(null);
+  const [marquee, setMarquee] = useState<Box | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
   const [draft, setDraft] = useState('');
   const [linkMode, setLinkMode] = useState(false);
@@ -145,6 +157,7 @@ export function FlowPanel() {
 
   // 只在打开浮层时初始化一次；project 变化不重跑，否则编辑过程中会被重置。
   useEffect(() => {
+    dragRef.current = null; setMarquee(null);
     layoutProjectRef.current = null;
     layoutRef.current = null;
     if (!flowProjectId) return;
@@ -216,11 +229,33 @@ export function FlowPanel() {
     }
   };
 
+  // Capture before nodes, ports and status dots can start their own actions.
+  const beginBox = (e: RPointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0 || !(e.ctrlKey || e.metaKey) || dragRef.current ||
+        (e.target as Element).closest('textarea, input')) return;
+    e.stopPropagation();
+    e.preventDefault();
+    editRef.current?.blur();
+    const p = toCanvas(e);
+    dragRef.current = { kind: 'box', sx: p.x, sy: p.y, previous: selected };
+    setLinkMode(false); setLinkFrom(null);
+    setMarquee({ ...p, width: 0, height: 0 });
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const updateBox = (d: Extract<Drag, { kind: 'box' }>, p: { x: number; y: number }, l: FlowLayout) => {
+    const x = Math.min(d.sx, p.x), y = Math.min(d.sy, p.y);
+    const right = Math.max(d.sx, p.x), bottom = Math.max(d.sy, p.y);
+    setMarquee({ x, y, width: right - x, height: bottom - y });
+    setSelected(selectNodes(l.nodes.filter(n => !n.hidden && n.x <= right && n.x + n.w >= x &&
+      n.y <= bottom && n.y + n.h >= y).map(n => n.key)));
+  };
+
   const beginPan = (e: RPointerEvent<SVGSVGElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 && e.button !== 1) return;
     const l = layoutRef.current;
-    if (!l) return;
-    setSelected(null);
+    if (!l || dragRef.current) return;
+    if (e.button === 0) setSelected(null);
     dragRef.current = { kind: 'pan', sx: e.clientX, sy: e.clientY, px: l.pan.x, py: l.pan.y };
     try { svgRef.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
   };
@@ -229,9 +264,12 @@ export function FlowPanel() {
     e.stopPropagation();
     if (e.button !== 0) return;
     if (linkMode) { handleLinkClick(n.key); return; }
-    setSelected({ kind: 'node', id: n.key });
+    const group = selected?.kind === 'group' && selected.ids.has(n.key);
+    if (!group) setSelected({ kind: 'node', id: n.key });
+    const moving = group ? layoutRef.current!.nodes.filter(item => !item.hidden && selected.ids.has(item.key)) : [n];
     const p = toCanvas(e);
-    dragRef.current = { kind: 'node', id: n.key, sx: p.x, sy: p.y, ox: n.x, oy: n.y, moved: false };
+    dragRef.current = { kind: 'node', sx: p.x, sy: p.y, ox: n.x, oy: n.y,
+      origins: new Map(moving.map(item => [item.key, item])) };
     try { svgRef.current?.setPointerCapture(e.pointerId); } catch { /* ignore */ }
   };
 
@@ -248,17 +286,22 @@ export function FlowPanel() {
     const d = dragRef.current;
     const l = layoutRef.current;
     if (!d || !l) return;
-    if (d.kind === 'pan') {
+    if (d.kind === 'box') {
+      updateBox(d, toCanvas(e), l);
+    } else if (d.kind === 'pan') {
       const next = { ...l, pan: { x: d.px + (e.clientX - d.sx), y: d.py + (e.clientY - d.sy) } };
       setLayout(next); layoutRef.current = next;
     } else if (d.kind === 'node') {
       const p = toCanvas(e);
       const dx = p.x - d.sx, dy = p.y - d.sy;
-      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) d.moved = true;
+      // Snap only the anchor so the spacing of the group stays intact.
       const step = e.altKey ? 1 : GRID;
       const nx = Math.round((d.ox + dx) / step) * step;
       const ny = Math.round((d.oy + dy) / step) * step;
-      const next = { ...l, nodes: l.nodes.map((n) => n.key === d.id ? { ...n, x: nx, y: ny } : n) };
+      const next = { ...l, nodes: l.nodes.map((n) => {
+        const origin = d.origins.get(n.key);
+        return origin ? { ...n, x: origin.x + (nx - d.ox), y: origin.y + (ny - d.oy) } : n;
+      }) };
       setLayout(next); layoutRef.current = next;
     } else {
       const p = toCanvas(e);
@@ -271,7 +314,10 @@ export function FlowPanel() {
     const l = layoutRef.current;
     dragRef.current = null;
     if (!d || !l) return;
-    if (d.kind === 'link') {
+    if (d.kind === 'box') {
+      updateBox(d, toCanvas(e), l);
+      setMarquee(null);
+    } else if (d.kind === 'link') {
       const p = toCanvas(e);
       const target = pointInNode(l.nodes.filter((n) => !n.hidden), p.x, p.y);
       if (target && target.key !== d.from) addEdge(d.from, target.key);
@@ -281,6 +327,22 @@ export function FlowPanel() {
     }
     try { svgRef.current?.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
   };
+
+  const cancelDrag = useCallback(() => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (d?.kind === 'box') {
+      setSelected(d.previous);
+      setMarquee(null);
+    } else if (d?.kind === 'node' && layoutRef.current) {
+      const l = layoutRef.current;
+      const next = { ...l, nodes: l.nodes.map(n => {
+        const origin = d.origins.get(n.key);
+        return origin ? { ...n, x: origin.x, y: origin.y } : n;
+      }) };
+      setLayout(next); layoutRef.current = next;
+    } else if (d?.kind === 'link') setTempLink(null);
+  }, []);
 
   const addNode = () => {
     const l = layoutRef.current;
@@ -308,17 +370,17 @@ export function FlowPanel() {
     requestAnimationFrame(() => fitLayout());
   };
 
-  const hideNode = (key: string) => {
+  const hideNodes = (selection: Selected) => {
     const l = layoutRef.current;
     if (!l) return;
     const hiddenOrder = l.nodes.reduce((max, n) => Math.max(max, n.hiddenOrder ?? 0), 0) + 1;
     applyLayout({
       ...l,
-      nodes: l.nodes.map((n) => n.key === key ? { ...n, hidden: true, hiddenOrder } : n),
+      nodes: l.nodes.map((n) => includesNode(selection, n.key) ? { ...n, hidden: true, hiddenOrder } : n),
     }, false);
     setSelected(null);
     setEditing(null);
-    if (linkFrom === key) setLinkFrom(null);
+    if (linkFrom && includesNode(selection, linkFrom)) setLinkFrom(null);
   };
 
   const restoreLastHiddenNode = (): boolean => {
@@ -331,11 +393,15 @@ export function FlowPanel() {
       }
     }
     if (!latest) return false;
+    // One hide operation shares one order. Legacy nodes without an order restore singly.
+    const order = latest.hiddenOrder;
+    const restored = l.nodes.filter(n => n.hidden && (order == null ? n === latest : n.hiddenOrder === order));
+    const keys = new Set(restored.map(n => n.key));
     applyLayout({
       ...l,
-      nodes: l.nodes.map((n) => n === latest ? { ...n, hidden: undefined, hiddenOrder: undefined } : n),
+      nodes: l.nodes.map((n) => keys.has(n.key) ? { ...n, hidden: undefined, hiddenOrder: undefined } : n),
     }, false);
-    setSelected({ kind: 'node', id: latest.key });
+    setSelected(selectNodes([...keys]));
     return true;
   };
 
@@ -348,8 +414,8 @@ export function FlowPanel() {
 
   const removeSelected = () => {
     if (!selected) return;
-    if (selected.kind === 'node') hideNode(selected.id);
-    else removeEdge(selected.id);
+    if (selected.kind === 'edge') removeEdge(selected.id);
+    else hideNodes(selected);
   };
 
   const setNodeStatus = (key: string, status: FlowStatus) => {
@@ -360,12 +426,7 @@ export function FlowPanel() {
     applyLayout({ ...l, nodes: l.nodes.map((n) => n.key === key ? { ...n, ...f } : n) });
   };
 
-  const cycleStatus = (key: string) => {
-    const l = layoutRef.current;
-    if (!l) return;
-    const n = l.nodes.find((x) => x.key === key);
-    if (!n) return;
-    const cur = statusOf(n).status;
+  const cycleStatus = (key: string, cur: FlowStatus) => {
     const next = STATUS_ORDER[(STATUS_ORDER.indexOf(cur) + 1) % STATUS_ORDER.length];
     setSelected({ kind: 'node', id: key });
     setNodeStatus(key, next);
@@ -443,6 +504,7 @@ export function FlowPanel() {
       const l = layoutRef.current;
       if (!l || layoutProjectRef.current !== canvasProjectId || e.deltaY === 0) return;
       e.preventDefault();
+      if (dragRef.current) return;
       const r = el.getBoundingClientRect();
       const mx = e.clientX - r.left, my = e.clientY - r.top;
       const z = Math.max(0.35, Math.min(2.2, l.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
@@ -464,6 +526,13 @@ export function FlowPanel() {
         if (undoShortcut) e.stopPropagation();
         return;
       }
+      if (dragRef.current) {
+        if (e.key === 'Escape') cancelDrag();
+        if (undoShortcut || ['Escape', 'Delete', 'Backspace'].includes(e.key)) {
+          e.preventDefault(); e.stopPropagation();
+        }
+        return;
+      }
       if (undoShortcut && (e.repeat || restoreLastHiddenNode())) {
         e.preventDefault();
         e.stopPropagation();
@@ -480,12 +549,17 @@ export function FlowPanel() {
       } else if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey) {
         e.preventDefault(); setLinkMode((v) => !v); setLinkFrom(null);
       } else if (e.key === 'Escape') {
+        if (selected?.kind === 'group') e.stopPropagation();
         setSelected(null); setLinkMode(false); setLinkFrom(null);
       }
     };
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [flowProjectId, selected, linkFrom]);
+    window.addEventListener('blur', cancelDrag);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('blur', cancelDrag);
+    };
+  }, [flowProjectId, selected, linkFrom, cancelDrag]);
 
   const l = layoutProjectRef.current === flowProjectId ? layout : null;
   const nodes = useMemo(() => l?.nodes.filter((n) => !n.hidden) ?? [], [l?.nodes]);
@@ -507,14 +581,16 @@ export function FlowPanel() {
       <div className="flow-mask" onPointerDown={(e) => { if (e.target === e.currentTarget) openFlow(null); }} />
       <div className="flow-panel" role="dialog" aria-modal="true" aria-label="流程图编辑器">
         <div className="flow-toolbar">
-          <span className="flow-brand">{project.title} · 流程图</span>
+          <span className="flow-brand" title={project.title}>{project.title}</span>
+          <span className="flow-kind">流程图</span>
           <span className="flow-sep" />
-          <button type="button" className="flow-tool" title="新增节点 (N)" onClick={addNode}>
-            <SquarePlus size={14} /> 节点
+          <button type="button" className="flow-tool flow-add" title="新增节点 (N)" onClick={addNode}>
+            <SquarePlus size={14} /> 新增节点
           </button>
           <button
             type="button"
             className={`flow-tool ${linkMode ? 'is-on' : ''}`}
+            aria-pressed={linkMode}
             title="连线：点两个节点，或从节点右侧圆点拖到另一个节点 (L)"
             onClick={() => { setLinkMode((v) => !v); setLinkFrom(null); }}
           >
@@ -525,54 +601,56 @@ export function FlowPanel() {
             className="flow-tool"
             title={selected?.kind === 'edge' ? '移除箭头 (Delete)' : '从流程图隐藏节点 (Delete)，撤销 (Ctrl+Z)'}
             aria-label={selected?.kind === 'edge' ? '移除箭头' : '从流程图隐藏节点'}
-            disabled={!selectedNode && !selectedEdge}
+            disabled={!selectedNode && !selectedEdge && selected?.kind !== 'group'}
             onClick={removeSelected}
           >
             <Trash2 size={14} />
           </button>
 
+          {selected?.kind === 'group' && <span className="flow-count">已选 {selected.ids.size} 个节点</span>}
           {selectedNode && !selectedNode.archived && (
-            <div className="flow-status-group" title="节点状态：灰=待完成 / 黄=推进中 / 蓝=已完成">
+            <div className="flow-status-group" role="group" aria-label="节点状态">
               {STATUS_ORDER.map((s) => (
                 <button
                   key={s}
                   type="button"
                   className={`flow-status-btn ${statusOf(selectedNode, taskMap.get(selectedNode.taskId)).status === s ? 'is-on' : ''}`}
-                  style={{ background: STATUS_META[s].color }}
+                  aria-pressed={statusOf(selectedNode, taskMap.get(selectedNode.taskId)).status === s}
                   title={STATUS_META[s].label}
                   aria-label={STATUS_META[s].label}
                   onClick={() => setNodeStatus(selectedNode.key, s)}
-                />
+                >{STATUS_META[s].label}</button>
               ))}
             </div>
           )}
           {selectedEdge && (
             <input
               className="flow-label-input"
-              placeholder="箭头标签"
+              aria-label="箭头标签" placeholder="箭头标签"
               value={selectedEdge.label}
-              onChange={(e) => setEdgeLabel(selected!.id, e.target.value)}
+              onChange={(e) => selected?.kind === 'edge' && setEdgeLabel(selected.id, e.target.value)}
             />
           )}
 
-          <span className="flow-sep" />
-          <button type="button" className="flow-tool" title="缩小" onClick={() => zoomBy(-0.12)}>
-            <Minus size={14} />
-          </button>
-          <button type="button" className="flow-tool" title="适应画布" onClick={() => fitLayout()}>
-            <Maximize2 size={13} /> {Math.round((l?.zoom ?? 1) * 100)}%
-          </button>
-          <button type="button" className="flow-tool" title="放大" onClick={() => zoomBy(0.12)}>
-            <Plus size={14} />
-          </button>
-          <span className="flow-sep" />
-          <button type="button" className="flow-tool" title="导出 flow-storage.json" onClick={exportJson}>
-            <Download size={14} />
-          </button>
-          <button type="button" className="flow-tool" title="重置为初始流程图" onClick={reset}>
-            <RotateCcw size={13} /> 重置
-          </button>
-          <span className="flow-count" title="已完成 / 节点总数">{doneCount}/{nodes.length}</span>
+          <div className="flow-view-tools">
+            <button type="button" className="flow-tool" title="缩小" onClick={() => zoomBy(-0.12)}>
+              <Minus size={14} />
+            </button>
+            <button type="button" className="flow-tool" title="适应画布" onClick={() => fitLayout()}>
+              <Maximize2 size={13} /> {Math.round((l?.zoom ?? 1) * 100)}%
+            </button>
+            <button type="button" className="flow-tool" title="放大" onClick={() => zoomBy(0.12)}>
+              <Plus size={14} />
+            </button>
+            <span className="flow-sep" />
+            <button type="button" className="flow-tool" title="导出 flow-storage.json" onClick={exportJson}>
+              <Download size={14} />
+            </button>
+            <button type="button" className="flow-tool" title="重置为初始流程图" onClick={reset}>
+              <RotateCcw size={13} /> 重置
+            </button>
+            <span className="flow-count" title="已完成 / 节点总数">已完成 {doneCount}/{nodes.length}</span>
+          </div>
           <button
             type="button"
             className="flow-tool flow-close"
@@ -589,11 +667,21 @@ export function FlowPanel() {
             <svg
               ref={svgRef}
               className="flow-svg"
+              onPointerDownCapture={(e) => {
+                if (e.button !== 1) return beginBox(e);
+                // 中键优先平移，避免触发节点、状态圆点、连线或浏览器自动滚动。
+                e.preventDefault();
+                e.stopPropagation();
+                beginPan(e);
+              }}
+              onAuxClick={(e) => { if (e.button === 1) e.preventDefault(); }}
               onPointerDown={beginPan}
               onPointerMove={onMove}
               onPointerUp={onUp}
-              onPointerCancel={onUp}
+              onPointerCancel={cancelDrag}
+              onLostPointerCapture={cancelDrag}
               onDoubleClick={(e) => {
+                if (e.ctrlKey || e.metaKey) return;
                 const p = toCanvas(e);
                 const node = pointInNode(nodes, p.x, p.y);
                 if (!node || node.archived) return;
@@ -605,7 +693,10 @@ export function FlowPanel() {
             >
               <defs>
                 <marker id="flow-arrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
-                  <path d="M0,0 L0,6 L8,3 z" style={{ fill: 'var(--rule-strong)' }} />
+                  <path d="M0,0 L0,6 L8,3 z" className="flow-arrow-tip" />
+                </marker>
+                <marker markerUnits="userSpaceOnUse" viewBox="0 0 8 6" id="flow-arrow-focus" markerWidth="14" markerHeight="11" refX="8" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L8,3 z" className="flow-arrow-tip is-focused" />
                 </marker>
               </defs>
               <g transform={`translate(${l.pan.x} ${l.pan.y}) scale(${l.zoom})`}>
@@ -616,8 +707,9 @@ export function FlowPanel() {
                   const { d, lx, ly } = edgePath(a, b);
                   const id = edgeKey(e, i);
                   const isSel = selected?.kind === 'edge' && selected.id === id;
+                  const connected = includesNode(selected, e.from) || includesNode(selected, e.to);
                   return (
-                    <g key={id} className={`flow-edge-group ${isSel ? 'is-selected' : ''}`} data-edge-id={id}>
+                    <g key={id} className={`flow-edge-group ${isSel ? 'is-selected' : ''} ${connected ? 'is-connected' : ''}`} data-edge-id={id}>
                       <path d={d} className="flow-edge" />
                       <path
                         d={d}
@@ -641,8 +733,8 @@ export function FlowPanel() {
 
                 {nodes.map((n) => {
                   const t = taskMap.get(n.taskId);
-                  const { status, badge, color, label } = statusOf(n, t);
-                  const isSel = selected?.kind === 'node' && selected.id === n.key;
+                  const { status, color, label } = statusOf(n, t);
+                  const isSel = includesNode(selected, n.key);
                   return (
                     <g
                       key={n.key}
@@ -653,25 +745,38 @@ export function FlowPanel() {
                       onPointerDown={(e) => beginNode(e, n)}
                     >
                       <title>{`${t ? t.text : n.text} · ${label}${n.archived ? ' · 已归档（历史记录）' : ' ｜ 拖动移动 · 双击改名 · 点右上圆点切状态'}`}</title>
+                      {isSel && (
+                        <rect className="flow-selection" x={n.x} y={n.y} width={n.w} height={n.h} rx="8" />
+                      )}
                       <rect
                         className="flow-node-box" x={n.x} y={n.y}
-                        width={n.w} height={n.h} rx="10" style={{ stroke: color }}
+                        width={n.w} height={n.h} rx="8"
                       />
                       <text className="flow-k" x={n.x + 14} y={n.y + 17}>{n.key}</text>
                       <foreignObject className="flow-node-body" x={n.x + 14} y={n.y + 24} width={n.w - 28} height={Math.max(20, n.h - 34)}>
                         <FlowNodeContent
                           nodeKey={n.key} text={editing?.id === n.key ? draft : (t ? t.text : n.text)}
-                          subtitle={n.archived ? '已归档' : n.sub} badge={badge} color={color}
+                          subtitle={n.sub}
                           hidden={editing?.id === n.key} onHeight={measureNode}
                         />
                       </foreignObject>
-                      <circle
-                        className="flow-status-dot" cx={n.x + n.w - 12} cy={n.y + 12} r={6}
-                        style={{ fill: color }}
-                        onPointerDown={(e) => { e.stopPropagation(); cycleStatus(n.key); }}
+                      <g className="flow-state-control"
+                        onDoubleClick={e => e.stopPropagation()}
+                        onPointerDown={e => {
+                          e.stopPropagation();
+                          if (e.button === 0 && !n.archived) cycleStatus(n.key, status);
+                        }}
                       >
-                        <title>{n.archived ? `已归档 · ${label}` : `切换状态（当前：${label}）`}</title>
-                      </circle>
+                        <title>{n.archived ? `已归档 · ${label}（只读）` : `切换状态（当前：${label}）`}</title>
+                        <rect x={n.x + n.w - 66} y={n.y + 2} width={64} height={21} fill="transparent" />
+                        <text className="flow-node-state" x={n.x + n.w - 25} y={n.y + 17} textAnchor="end">
+                          {n.archived ? '已归档' : label}
+                        </text>
+                        <circle className="flow-status-dot" cx={n.x + n.w - 12} cy={n.y + 13} r={6} fill={color} />
+                        {status === 'done' && !n.archived && (
+                          <path className="flow-done-mark" d={`M${n.x + n.w - 14.5},${n.y + 13} l1.8,1.8 3.4,-3.6`} />
+                        )}
+                      </g>
                       <circle
                         className="flow-port" cx={n.x + n.w} cy={n.y + n.h / 2} r={6}
                         onPointerDown={(e) => beginLink(e, n)}
@@ -698,6 +803,7 @@ export function FlowPanel() {
                     </g>
                   );
                 })}
+                {marquee && <rect {...marquee} className="flow-marquee" pointerEvents="none" />}
               </g>
             </svg>
           ) : (

@@ -16,7 +16,8 @@ for (const name of fs.readdirSync(path.join(root, 'dist'))) {
   if (/^(favicon-.*\.(svg|ico)|apple-touch-icon-.*\.png)$/.test(name)) fs.copyFileSync(path.join(root, 'dist', name), path.join(web, name));
 }
 const index = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8').replace(/\s*<script src="\/autosync-storage\.js"><\/script>/, '');
-fs.writeFileSync(path.join(web, 'index.html'), index);
+fs.writeFileSync(path.join(web, 'index.html'), index.replace('<head>', '<head><meta name="projwall-portable" content="1">'));
+fs.copyFileSync(path.join(root, 'scripts/portable/shortcuts.mjs'), path.join(folder, 'shortcuts.mjs'));
 fs.writeFileSync(path.join(web, 'flow-storage.json'), JSON.stringify({ flows: {} }));
 fs.copyFileSync(path.join(root, 'scripts/portable/launcher.mjs'), path.join(folder, 'launcher.mjs'));
 fs.copyFileSync(path.join(root, 'LICENSE'), path.join(folder, 'LICENSE.txt'));
@@ -40,6 +41,7 @@ fs.writeFileSync(path.join(folder, '先看我.txt'), '\ufeff'+[
   '项目数据保存在当前电脑、当前浏览器本地，不会自动同步给其他人。',
   '定期点击顶部“保存”备份；换电脑或浏览器时用“导入”恢复。不要清除此站点的浏览器数据。',
   '默认地址：http://127.0.0.1:4187/；保持端口不变以便继续读取自己的数据。', '',
+  '可选：在 %USERPROFILE%\\.projwall\\shortcuts 下放入自己信任的 .lnk 快捷方式，刷新后从“脚本”打开。',
   '操作：新建项目、添加任务；Ctrl拖框多选，拖标题栏整体移动；每个项目均可打开流程图。',
   '支持四种主题、聚焦、日历、倒计时和归档。已归档任务仍出现在对应项目流程图中。',
   '这是各自独立使用的版本，不是多人同时编辑或共享数据的版本。',

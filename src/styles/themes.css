@@ -82,17 +82,17 @@
 /* 03 · Blush: tonal rose surfaces, open headings and soft silhouettes. */
 html[data-theme='blush'] {
   --canvas-bg: #F0E0E7;
-  --card-bg: #FDF1F5;
-  --card-border: #DDBDCA;
+  --card-bg: #FFF7FA;
+  --card-border: #D1AABA;
   --card-border-hover: #BD8FA3;
   --paper-sunk: #F9EBEF;
-  --paper-hi: #FDF1F5;
+  --paper-hi: #FFF7FA;
   --surface-head: #F9EBEF;
-  --panel-bg: #FDF1F5;
+  --panel-bg: #FFF7FA;
   --day-hover: #F3DDE6;
   --rule: #E8CED8;
   --rule-strong: #BC93A4;
-  --text-primary: #543044;
+  --text-primary: #452738;
   --text-secondary: #6D475B;
   --text-muted: #714E61;
   --text-done: #775368;
@@ -103,8 +103,8 @@ html[data-theme='blush'] {
   --on-primary: #FFF5F8;
   --on-ink: #FFF5F8;
   --accent: #98516D;
-  --accent-text: #773B56;
-  --accent-soft: #F3DCE6;
+  --accent-text: #72304E;
+  --accent-soft: #F6DAE6;
   --accent-strong: #EACBD9;
   --accent-border: #BD8DA3;
   --ring: #82415C;
@@ -112,15 +112,16 @@ html[data-theme='blush'] {
   --shadow-ink: #704350;
   --shadow-sheet: 0 2px 5px #71384E15, 0 10px 23px #71384E17;
   --shadow-float: 0 20px 70px #70435030;
-  --toolbar-bg: #EFDCE4;
+  --toolbar-bg: #F8EAF0;
   --toolbar-text: #5E3547;
-  --toolbar-muted: #795464;
+  --toolbar-muted: #694354;
   --toolbar-hover: #F9EBEF;
   --toolbar-shadow: 0 1px 0 #D9B8C480;
   --toolbar-primary-bg: #82415C;
   --toolbar-primary-text: #FFF5F8;
-  --toolbar-accent: #773B56;
-  --header-bg: transparent;
+  --toolbar-accent: #72304E;
+  --header-bg: #FAEAF1;
+  --header-text: #422033;
   --note-bg: #F8E8EE;
   --note-rule: transparent;
   --foot-bg: #FAEBF0;
@@ -270,7 +271,7 @@ html[data-theme='soft'] {
 .card:not(.is-focus) { border-radius: var(--card-radius); }
 .card.has-active { border-left: 1px solid var(--card-border); }
 .card-header { background: var(--header-bg); }
-.card-header .card-title { color: var(--header-text); font-size: 17px; }
+.card-header .card-title { color: var(--header-text); font-size: 18px; font-weight: 700; letter-spacing: normal; }
 .card-title:focus { background: var(--header-bg); }
 .card-header .icon-btn { color: var(--header-muted); }
 .card-header .icon-btn:hover { background: var(--toolbar-hover); color: var(--header-text); }
@@ -290,10 +291,18 @@ html[data-theme='soft'] {
 .task.is-active, .task.is-active:hover { background: var(--accent-soft); }
 .task.is-active .task-text { font-weight: 600; }
 .task-check { border-radius: var(--check-radius); }
+.task-check:where(:not(.is-done, .is-partial, :hover)) {
+  border-color: color-mix(in srgb, var(--text-secondary) 75%, var(--card-bg));
+}
+.task.is-done .task-text { text-decoration-color: currentColor; }
 .task-check.is-done { color: var(--on-primary); }
 .task-delete:hover { color: var(--on-danger); }
 .toolbar { background: var(--toolbar-bg); box-shadow: var(--toolbar-shadow); border-bottom: 1px solid var(--rule); }
 .tb-btn { border-radius: var(--control-radius); font-size: 15px; }
+.tb-sep { height: 18px; background: color-mix(in srgb, var(--toolbar-text) 30%, transparent); }
+.tb-btn > svg { width: 16px; height: 16px; }
+html[data-theme='blush'] .tb-btn.is-on { background: var(--primary-soft); color: var(--primary-dark); }
+html[data-theme='blush'] .tb-btn:hover:not(.is-primary) { background: var(--primary-soft); }
 .cal-note, .cal-input { font-size: 15px; }
 .tb-btn.is-primary, .tb-btn.is-primary:active { background: var(--toolbar-primary-bg); color: var(--toolbar-primary-text); }
 .tb-btn.is-primary:hover { background: var(--toolbar-primary-bg); color: var(--toolbar-primary-text); filter: brightness(1.06); }
@@ -349,4 +358,18 @@ html[data-focus-mode='true'] .task-focus-toggle[aria-pressed='true']::before {
 
 @supports not (backdrop-filter: blur(1px)) {
   html[data-theme='glass'] .card:not(.is-focus) { background: var(--paper-hi); }
+}
+
+/* Flow status colors stay consistent across board themes. */
+.flow-panel {
+  --flow-todo-bg: #F1F2F4;
+  --flow-todo-ink: #48515C;
+  --flow-archive-bg: #E2EFFF;
+  --flow-archive-ink: #205A99;
+}
+html[data-theme='glass'] .flow-panel {
+  --flow-todo-bg: #35414E;
+  --flow-todo-ink: #E1E5EA;
+  --flow-archive-bg: #183E6A;
+  --flow-archive-ink: #ADDAFF;
 }

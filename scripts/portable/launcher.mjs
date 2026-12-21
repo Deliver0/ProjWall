@@ -1,4 +1,5 @@
 // Standalone Windows distribution: built-in Node only, no npm/Vite required.
+import { handleShortcut } from './shortcuts.mjs';
 import { createServer } from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,6 +34,8 @@ if (process.argv.includes('--serve')) {
     try { pathname = decodeURIComponent(new URL(req.url, base).pathname); }
     catch { res.writeHead(400).end(); return; }
     res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Frame-Options', 'DENY');
+    if (req.url.startsWith('/api/local-shortcuts/')) return handleShortcut(req, res, base);
     if (pathname === '/__health') {
       res.writeHead(200, { 'Content-Type': mime['.json'] }).end(JSON.stringify({ app: 'ProjWall-Portable', identity })); return;
     }

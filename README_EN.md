@@ -41,7 +41,15 @@ Arrange projects and everyday work freely, with cards of different sizes. Use Ta
 
 Map out a project's steps and see where to go next. Every project has a flowchart: move nodes, add connections, and update task status. Long text wraps and node height adjusts automatically. Archived tasks remain available as historical nodes.
 
+Hold Ctrl (⌘ on macOS) and drag on empty space to select nodes. Drag a selected node to move the group. Delete hides the selection without deleting tasks. Ctrl + Z restores the last hidden group.
+
 ![Research planning flowchart with literature review, data feasibility, and branching next steps](docs/images/flowchart.png)
+
+---
+
+### Windows portable shortcuts
+
+Create %USERPROFILE%\.projwall\shortcuts and add only trusted Windows shortcuts (.lnk). Refresh to see them under 脚本 in the toolbar. Remove files and refresh to disable them. The menu is hidden by default. Shortcuts can run programs, so never add untrusted files.
 
 ---
 

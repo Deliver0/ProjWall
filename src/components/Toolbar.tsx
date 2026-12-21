@@ -19,6 +19,7 @@ import { saveNow } from '../lib/boardFile';
 import { savedFileName, supported } from '../lib/saveFile';
 import type { BoardSnapshot } from '../domain/types';
 import { SCHEMA_VERSION } from '../domain/constants';
+import { ScriptLauncher } from './ScriptLauncher';
 
 export function Toolbar() {
   const viewport = useBoard((s) => s.viewport);
@@ -124,6 +125,7 @@ export function Toolbar() {
         <CalendarDays size={13} />
         日历
       </button>
+      <ScriptLauncher />
       <span className="tb-sep" />
       <button className="tb-btn" onClick={undo} title="撤销 (Ctrl+Z)">
         <Undo2 size={13} />
