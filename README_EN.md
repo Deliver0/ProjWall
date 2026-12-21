@@ -116,6 +116,8 @@ These are the four themes currently available, and you're welcome to add more.
 
 On 64-bit Windows, extract the entire release archive and double-click `启动项目墙.bat` to launch. The runtime is included, so Node.js does not need to be installed separately. Use `停止项目墙.bat` to stop the local server.
 
+If startup fails, fully extract the Windows x64 ZIP into a writable local folder. If port 4187 is in use, stop the old copy from its original folder. If the log says `ProjWall ready`, open http://127.0.0.1:4187/ manually. For support, share the last lines of `launcher.log` and the console error with personal paths removed. Keep server state files private.
+
 For development or other platforms, install Node.js 22.12 or newer:
 
 ```sh

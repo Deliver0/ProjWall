@@ -119,6 +119,8 @@ npm run dev
 
 Windows 用户也可以使用维护者发布的免安装压缩包：完整解压后双击“启动项目墙.bat”。无需安装 Node.js。发布包应从本仓库的 Releases 获取。
 
+启动失败时，先确认已完整解压 Windows x64 压缩包，且所在目录可写。若提示端口 4187 被占用，请先从旧版目录运行“停止项目墙.bat”。如果日志显示 `ProjWall ready` 但浏览器未打开，请手动访问 http://127.0.0.1:4187/ 。仍有问题时，请提供 `launcher.log` 末尾几行和窗口报错，先遮住用户名及个人路径。请勿上传运行状态文件。
+
 **[下载 Windows 免安装版](https://github.com/Deliver0/ProjWall/releases/latest)** · [反馈问题或建议](https://github.com/Deliver0/ProjWall/issues)
 
 ---

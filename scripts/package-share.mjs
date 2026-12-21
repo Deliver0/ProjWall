@@ -27,7 +27,21 @@ fs.copyFileSync(process.execPath, path.join(folder, 'runtime/node.exe'));
 const license = path.join(path.dirname(process.execPath), 'LICENSE');
 if (!fs.existsSync(license)) throw new Error('Node runtime LICENSE not found.');
 fs.copyFileSync(license, path.join(folder, 'runtime/LICENSE.txt'));
-const bat = option => '@echo off\r\ncd /d "%~dp0"\r\n"%~dp0runtime\\node.exe" "%~dp0launcher.mjs" '+option+'\r\nif errorlevel 1 pause\r\n';
+const bat = option => [
+  '@echo off', 'setlocal DisableDelayedExpansion', 'chcp 65001 >nul',
+  'cd /d "%~dp0" || (echo 请完整解压到本地文件夹。 & pause & exit /b 1)',
+  'echo [%date% %time%] ProjWall ' + (option || 'start') + ' >>launcher.log || (echo 无法写入日志，请解压到可写目录。 & pause & exit /b 1)',
+  'echo 正在运行 ProjWall，请稍候...',
+  'for %%F in ("runtime\\node.exe" "launcher.mjs") do if not exist %%F (',
+  '  echo ERROR: Missing %%~F >>launcher.log',
+  '  echo 缺少 %%~F，请完整解压 Windows x64 安装包，勿直接在压缩包中运行。',
+  '  pause', '  exit /b 1', ')',
+  '"runtime\\node.exe" "launcher.mjs" ' + option,
+  'if "%errorlevel%"=="0" exit /b 0',
+  'echo Exit code: [%errorlevel%] >>launcher.log',
+  'echo 操作失败，请查看本目录 launcher.log 的最后几行。',
+  'pause', 'exit /b 1', ''
+].join('\r\n');
 fs.writeFileSync(path.join(folder, '启动项目墙.bat'), bat(''));
 fs.writeFileSync(path.join(folder, '停止项目墙.bat'), bat('--stop'));
 fs.writeFileSync(path.join(folder, '先看我.txt'), '\ufeff'+[
@@ -36,6 +50,7 @@ fs.writeFileSync(path.join(folder, '先看我.txt'), '\ufeff'+[
   '2. 双击“启动项目墙.bat”，浏览器自动打开；命令行窗口自动关闭。',
   '3. 不需要安装 Node.js，也不需要 npm install。推荐用同一个 Edge 或 Chrome 浏览器。',
   '4. 再次双击会重新打开页面；不用时可运行“停止项目墙.bat”。', '',
+  '启动失败时请查看 launcher.log 最后几行。若提示端口被占用，请先在旧目录停止旧版。',
   '数据说明：',
   '只包含通用示例项目，没有发送者的真实项目、归档或日历。',
   '项目数据保存在当前电脑、当前浏览器本地，不会自动同步给其他人。',
