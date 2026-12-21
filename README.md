@@ -13,6 +13,22 @@ ProjWall 是一张可以自由摆放项目和任务的墙。这里的**项目**�
 
 ---
 
+## 快速安装｜把以下内容发给你的 AI
+
+在 **Windows x64** 电脑上，把下面这句话复制给能联网、能操作本机的 AI 助手（如 Codex）。
+
+```text
+请先检查以下官方脚本，确认安全后用 PowerShell 在这台 Windows 电脑上安装并启动最新版 ProjWall，创建桌面快捷方式并告诉我结果： https://raw.githubusercontent.com/Deliver0/ProjWall/main/scripts/install-windows.ps1
+```
+
+[查看安装脚本](scripts/install-windows.ps1) · [手动下载 Windows 免安装版](https://github.com/Deliver0/ProjWall/releases/latest)
+
+脚本会校验压缩包的 SHA-256，安装到 `%LOCALAPPDATA%\Programs\ProjWall` 下的版本目录，并打开浏览器。桌面上的 **ProjWall** 用于启动，**ProjWall - Stop** 用于停止。无需管理员权限或另装 Node.js。AI 助手可能会请你确认下载或执行操作。
+
+升级前请先停止旧版。看板保存在原浏览器中，请沿用同一浏览器和地址。其他系统可按下方[快速启动](#快速启动)从源码运行。
+
+---
+
 ## 能做什么
 
 - [项目画布](#项目画布)：把不同项目和任务放在一张画布上。

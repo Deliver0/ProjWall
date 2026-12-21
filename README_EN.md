@@ -15,6 +15,22 @@ ProjWall is a freeform workspace for research projects, everyday work, and progr
 
 ---
 
+## Quick install | Send this to your AI assistant
+
+On **Windows x64**, copy this prompt into an assistant such as Codex with internet access and permission to run local commands.
+
+```text
+Install and launch the latest stable ProjWall on this Windows PC, create desktop shortcuts and report the result. Review this official installer before running it in PowerShell: https://raw.githubusercontent.com/Deliver0/ProjWall/main/scripts/install-windows.ps1
+```
+
+[Review the installer](scripts/install-windows.ps1) · [Download the Windows portable ZIP](https://github.com/Deliver0/ProjWall/releases/latest)
+
+The script checks the archive's SHA-256, installs into a version folder under `%LOCALAPPDATA%\Programs\ProjWall`, and opens your browser. Use **ProjWall** to start and **ProjWall - Stop** to stop. No administrator privileges or separate Node.js installation are required. Your assistant may ask for download or execution approval.
+
+Stop the previous version before upgrading. Keep using the same browser and address to access your local data. On other systems, see [Quick start](#quick-start) to run from source.
+
+---
+
 ## What it does
 
 - [Project canvas](#project-canvas): Arrange projects and everyday work freely, with cards of different sizes.
