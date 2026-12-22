@@ -25,7 +25,7 @@ import {
 } from '../domain/constants';
 import * as outline from '../domain/outlineOps';
 import { archiveProject as buildProjectArchive, archiveTask as buildTaskArchive, restoreProject, restoreTask } from '../domain/archiveOps';
-import { clampGrid, clampToCanvas, nextZ } from '../domain/layoutPacker';
+import { clampGrid, clampToCanvas, nextZ, projectSlot } from '../domain/layoutPacker';
 import { uid } from '../domain/id';
 import { loadBoard, saveBoard } from './persist';
 import { groupMoveDelta } from '../domain/projectSelection';
@@ -53,7 +53,7 @@ export interface BoardStore {
   calendar: CalendarNotes;
   ui: UIState;
 
-  createProject: (center: { x: number; y: number }) => ID;
+  createProject: (center: { x: number; y: number }) => ID | null;
   renameProject: (id: ID, title: string) => void;
   setProjectColor: (id: ID, color: string | null) => void;
   /** 长期备注。只在失焦/停顿后提交一次，避免每敲一个字都进撤销栈 */
@@ -163,11 +163,30 @@ const creator = (set: any, get: () => BoardStore): BoardStore => ({
 
   createProject: (center) => {
     const id = uid('prj');
-    const projects = get().projects;
+    const { projects, viewport } = get();
+    const { zoom } = viewport;
     const w = 344;
     const h = 280;
-    const x = clampGrid(clampToCanvas(center.x - w / 2, w, CANVAS_W));
-    const y = clampGrid(clampToCanvas(center.y - h / 2, h, CANVAS_H));
+    const target = { x: center.x - w / 2, y: center.y - h / 2, w, h };
+    const top = (document.querySelector('.toolbar')?.getBoundingClientRect().bottom ?? 48) + 8;
+    const visible = {
+      x: (8 - viewport.x) / zoom, y: (top - viewport.y) / zoom,
+      w: (window.innerWidth - 16) / zoom, h: (window.innerHeight - top - 8) / zoom,
+    };
+    const canvas = { x: 0, y: 0, w: CANVAS_W, h: CANVAS_H };
+    const slot = projectSlot(projects, target, visible) ?? projectSlot(projects, target, canvas)
+      ?? projectSlot(projects, target, canvas, 0);
+    if (!slot) {
+      get().showToast('画布没有足够的空位，请先移动或归档项目');
+      return null;
+    }
+    const { x, y } = slot;
+    // 当前屏幕已满时只平移到刚好能看到新项目，保持缩放和旧项目坐标。
+    const nextView = {
+      zoom,
+      x: clamp(viewport.x, 8 - x * zoom, window.innerWidth - 8 - (x + w) * zoom),
+      y: clamp(viewport.y, top - y * zoom, window.innerHeight - 8 - (y + h) * zoom),
+    };
     const now = Date.now();
     const project: Project = {
       id,
@@ -186,6 +205,7 @@ const creator = (set: any, get: () => BoardStore): BoardStore => ({
     };
     set((s: BoardStore) => ({
       projects: [...s.projects, project],
+      viewport: nextView,
       ui: { ...s.ui, z: { ...s.ui.z, [id]: nextZ(projects) } },
     }));
     return id;
