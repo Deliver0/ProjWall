@@ -51,6 +51,14 @@
   src: url('../public/fonts/themes/wayfind-chivo-mono-400.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Fusion Pixel 12px';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../public/fonts/themes/fusion-pixel-12px-zh-hans.woff2') format('woff2');
+}
+
 /* ============================================================
    ProjWall · Shared component structure
    四种正式主题的颜色、材质与形状由 src/styles/themes.css 统一提供。

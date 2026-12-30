@@ -77,7 +77,7 @@ try {
   await page.locator('.flow-inline-input').press('Enter');
   await page.waitForTimeout(150);
   assert.equal(await height('below'), 60, 'shortened text shrinks node');
-  for (const theme of ['ink', 'blush', 'glass', 'soft']) {
+  for (const theme of ['ink', 'blush', 'glass', 'soft', 'pixel', 'pixel-dark']) {
     await page.getByRole('button', { name: '关闭流程图', exact: true }).click();
     await page.locator('.tb-theme-btn').click();
     await page.locator(`[data-theme-id="${theme}"]`).click();

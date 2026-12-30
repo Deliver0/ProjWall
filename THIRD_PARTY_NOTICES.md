@@ -10,5 +10,6 @@
 | Space Grotesk | https://github.com/floriankarsten/space-grotesk | public/fonts/licenses/spacegrotesk-OFL.txt |
 | IBM Plex Sans | https://github.com/IBM/plex | public/fonts/licenses/ibmplexsans-OFL.txt |
 | Chivo Mono | https://github.com/Omnibus-Type/Chivo | public/fonts/licenses/chivomono-OFL.txt |
+| Fusion Pixel | https://github.com/TakWolf/fusion-pixel-font | public/fonts/licenses/fusion-pixel-OFL.txt |
 
 字体许可证文本取自Google Fonts对应字体的官方发行目录。字体不按本项目MIT许可重新授权。

@@ -22,7 +22,7 @@ try {
     }
   }
 
-  for (const theme of ['ink', 'blush', 'glass', 'soft']) {
+  for (const theme of ['ink', 'blush', 'glass', 'soft', 'pixel', 'pixel-dark']) {
     await page.locator('.tb-theme-btn').click();
     await page.locator(`[data-theme-id="${theme}"]`).click();
     const normalPaper = await page.locator('.card[data-project-id]').first().evaluate(el => getComputedStyle(el).backgroundColor);
@@ -81,7 +81,7 @@ try {
     assert.equal(await secondToggle.getAttribute('aria-pressed'), 'false');
     await page.locator('.task.is-active .task-text').first().hover();
     assert((await read()).hiddenContent, theme + ': hovering must not reveal hidden controls');
-    if (theme === 'ink' || theme === 'blush' || theme === 'glass' || theme === 'soft') {
+    if (theme === 'ink' || theme === 'blush' || theme === 'glass' || theme === 'soft' || theme === 'pixel' || theme === 'pixel-dark') {
       await page.mouse.move(800, 800);
       await page.screenshot({ path: `shots/focus-${theme}.png` });
     }
